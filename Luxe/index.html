@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxe | Premium Clothing E-Commerce</title>
+
+    <!-- Fonts -->
+     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e', // Premium Pink/Rose
+                            600: '#e11d48',
+                            900: '#881337',
+                        }
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body
+    class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 antialiased pt-16 md:pt-20 pb-16 md:pb-0">
+
+    <!-- Global Full Screen Loader -->
+    <div id="global-loader"
+        class="fixed inset-0 z-[100] bg-white dark:bg-gray-900 flex flex-col items-center justify-center transition-opacity duration-500">
+        <h1 class="text-4xl font-bold tracking-tighter mb-4 text-brand-500">LUXE</h1>
+        <div class="loader w-12 h-12"></div>
+    </div>
+
+    <!-- Top Navbar (Sticky) -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo & Mobile Menu -->
+                <div class="flex items-center gap-4">
+                    <button class="md:hidden text-gray-600 dark:text-gray-300 text-xl" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="#" onclick="navigate('home')"
+                        class="text-2xl md:text-3xl font-bold tracking-tighter text-gray-900 dark:text-white cursor-pointer">
+                        LUXE<span class="text-brand-500">.</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" onclick="navigate('home')"
+                        class="text-sm font-medium hover:text-brand-500 transition-colors">Home</a>
+                    <a href="#" onclick="navigate('shop', 'Men')"
+                        class="text-sm font-medium hover:text-brand-500 transition-colors">Men</a>
+                    <a href="#" onclick="navigate('shop', 'Women')"
+                        class="text-sm font-medium hover:text-brand-500 transition-colors">Women</a>
+                    <a href="#" onclick="navigate('shop', 'Kids')"
+                        class="text-sm font-medium hover:text-brand-500 transition-colors">Kids</a>
+                    <a href="#" onclick="navigate('shop')"
+                        class="text-sm font-medium text-brand-500 transition-colors">Sale %</a>
+                </nav>
+
+                <!-- Search Bar (Desktop) -->
+                <div class="hidden md:flex flex-1 max-w-md mx-8 relative">
+                    <input type="text" id="desktop-search" placeholder="Search for products, brands..."
+                        class="w-full bg-gray-100 dark:bg-gray-800 border-none rounded-full py-2 px-4 pl-10 focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white text-sm transition-all">
+                    <i class="fas fa-search absolute left-4 top-2.5 text-gray-400"></i>
+                </div>
+
+                <!-- Action Icons -->
+                <div class="flex items-center space-x-5 md:space-x-6">
+                    <button onclick="toggleDarkMode()"
+                        class="text-gray-600 dark:text-gray-300 hover:text-brand-500 transition-colors">
+                        <i id="theme-icon" class="fas fa-moon text-lg"></i>
+                    </button>
+                    <button
+                        class="hidden md:block text-gray-600 dark:text-gray-300 hover:text-brand-500 transition-colors">
+                        <i class="far fa-user text-xl"></i>
+                    </button>
+                    <button onclick="navigate('profile')"
+                        class="hidden md:block text-gray-600 dark:text-gray-300 hover:text-brand-500 transition-colors relative">
+                        <i class="far fa-heart text-xl"></i>
+                        <span id="wishlist-badge"
+                            class="absolute -top-1.5 -right-2 bg-brand-500 text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                    <button onclick="toggleCart()"
+                        class="text-gray-600 dark:text-gray-300 hover:text-brand-500 transition-colors relative">
+                        <i class="fas fa-shopping-bag text-xl"></i>
+                        <span id="cart-badge"
+                            class="absolute -top-1.5 -right-2 bg-brand-500 text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Search (Expandable) -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <input type="text" id="mobile-search" placeholder="Search Luxe..."
+                    class="w-full bg-gray-100 dark:bg-gray-800 border-none rounded-full py-2 px-4 pl-10 focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white text-sm">
+                <i class="fas fa-search absolute left-4 top-2.5 text-gray-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Sidebar Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleMobileMenu()"></div>
+        <div class="absolute top-0 left-0 w-64 h-full bg-white dark:bg-gray-900 shadow-xl transform -translate-x-full transition-transform duration-300"
+            id="mobile-menu-content">
+            <div class="p-5 flex justify-between items-center border-b dark:border-gray-800">
+                <h2 class="text-2xl font-bold">LUXE.</h2>
+                <button onclick="toggleMobileMenu()" class="text-gray-500 hover:text-brand-500"><i
+                        class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-5 flex flex-col space-y-4">
+                <a href="#" onclick="navigate('home'); toggleMobileMenu()"
+                    class="text-lg font-medium border-b dark:border-gray-800 pb-2">Home</a>
+                <a href="#" onclick="navigate('shop', 'Men'); toggleMobileMenu()"
+                    class="text-lg font-medium border-b dark:border-gray-800 pb-2">Men</a>
+                <a href="#" onclick="navigate('shop', 'Women'); toggleMobileMenu()"
+                    class="text-lg font-medium border-b dark:border-gray-800 pb-2">Women</a>
+                <a href="#" onclick="navigate('shop', 'Kids'); toggleMobileMenu()"
+                    class="text-lg font-medium border-b dark:border-gray-800 pb-2">Kids</a>
+                <a href="#" onclick="navigate('shop'); toggleMobileMenu()"
+                    class="text-lg font-medium text-brand-500">Sale %</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="main-content" class="min-h-screen">
+
+        <!-- PAGE 1: HOME -->
+        <div id="page-home" class="page-section active">
+            <!-- Hero Slider -->
+            <section class="relative h-[60vh] md:h-[80vh] w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
+                <div id="hero-slider" class="relative h-full w-full">
+                    <!-- Slide 1 -->
+                    <div class="absolute inset-0 transition-opacity duration-1000 opacity-100 slide-item">
+                        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80"
+                            alt="Autumn Collection" class="w-full h-full object-cover object-center">
+                        <div class="absolute inset-0 bg-black/30"></div>
+                        <div class="absolute inset-0 flex flex-col justify-center items-center text-center p-4">
+                            <span
+                                class="text-white text-sm md:text-base tracking-widest uppercase mb-2 animate-slide-up"
+                                style="animation-delay: 0.1s;">New Arrival</span>
+                            <h2 class="text-4xl md:text-7xl font-bold text-white mb-6 animate-slide-up"
+                                style="animation-delay: 0.2s;">Autumn Collection</h2>
+                            <button onclick="navigate('shop')"
+                                class="bg-white text-gray-900 px-8 py-3 rounded-full font-semibold hover:bg-brand-500 hover:text-white transition-all duration-300 transform hover:scale-105 animate-slide-up shadow-lg"
+                                style="animation-delay: 0.3s;">
+                                Shop Now
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Slide 2 -->
+                    <div class="absolute inset-0 transition-opacity duration-1000 opacity-0 slide-item">
+                        <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80"
+                            alt="Urban Wear" class="w-full h-full object-cover object-center">
+                        <div class="absolute inset-0 bg-black/40"></div>
+                        <div class="absolute inset-0 flex flex-col justify-center items-center text-center p-4">
+                            <span
+                                class="text-white text-sm md:text-base tracking-widest uppercase mb-2">Exclusive</span>
+                            <h2 class="text-4xl md:text-7xl font-bold text-white mb-6">Urban Essentials</h2>
+                            <button onclick="navigate('shop', 'Men')"
+                                class="bg-brand-500 text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-gray-900 transition-all duration-300 transform hover:scale-105 shadow-[0_0_15px_rgba(244,63,94,0.5)]">
+                                Discover Men
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Slider Controls -->
+                <button onclick="prevSlide()"
+                    class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/30 backdrop-blur-md flex items-center justify-center text-white hover:bg-white hover:text-gray-900 transition-colors">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button onclick="nextSlide()"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/30 backdrop-blur-md flex items-center justify-center text-white hover:bg-white hover:text-gray-900 transition-colors">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <!-- Dots -->
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex space-x-2" id="slider-dots">
+                    <div class="w-2.5 h-2.5 rounded-full bg-white transition-all w-8"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-white/50 transition-all cursor-pointer"></div>
+                </div>
+            </section>
+
+            <!-- Categories Section -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h3 class="text-2xl md:text-3xl font-bold">Shop by Category</h3>
+                        <div class="w-16 h-1 bg-brand-500 mt-2"></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <!-- Category Card -->
+                    <div onclick="navigate('shop', 'Men')"
+                        class="group relative rounded-2xl overflow-hidden cursor-pointer aspect-[3/4] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                            alt="Men"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 text-center">
+                            <h4 class="text-white text-xl font-bold mb-1">Men</h4>
+                            <p
+                                class="text-brand-100 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                                Explore Now &rarr;</p>
+                        </div>
+                    </div>
+                    <!-- Category Card -->
+                    <div onclick="navigate('shop', 'Women')"
+                        class="group relative rounded-2xl overflow-hidden cursor-pointer aspect-[3/4] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                            alt="Women"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 text-center">
+                            <h4 class="text-white text-xl font-bold mb-1">Women</h4>
+                            <p
+                                class="text-brand-100 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                                Explore Now &rarr;</p>
+                        </div>
+                    </div>
+                    <!-- Category Card -->
+                    <div onclick="navigate('shop', 'Kids')"
+                        class="group relative rounded-2xl overflow-hidden cursor-pointer aspect-[3/4] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                            alt="Kids"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 text-center">
+                            <h4 class="text-white text-xl font-bold mb-1">Kids</h4>
+                            <p
+                                class="text-brand-100 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                                Explore Now &rarr;</p>
+                        </div>
+                    </div>
+                    <!-- Category Card -->
+                    <div onclick="navigate('shop', 'Accessories')"
+                        class="group relative rounded-2xl overflow-hidden cursor-pointer aspect-[3/4] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                            alt="Accessories"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 text-center">
+                            <h4 class="text-white text-xl font-bold mb-1">Accessories</h4>
+                            <p
+                                class="text-brand-100 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                                Explore Now &rarr;</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Flash Sale Banner with Timer -->
+            <section
+                class="my-8 mx-4 sm:mx-8 lg:mx-auto max-w-7xl rounded-3xl overflow-hidden relative bg-gradient-to-r from-gray-900 to-gray-800 text-white shadow-2xl">
+                <div
+                    class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+                </div>
+                <div class="relative z-10 p-8 md:p-12 flex flex-col md:flex-row items-center justify-between">
+                    <div class="text-center md:text-left mb-6 md:mb-0">
+                        <h2
+                            class="text-3xl md:text-5xl font-extrabold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-pink-300">
+                            Flash Sale 50% OFF</h2>
+                        <p class="text-gray-300 text-lg">Use code <span
+                                class="font-bold text-white bg-brand-500 px-2 py-1 rounded">LUXE50</span> at checkout
+                        </p>
+                    </div>
+                    <div class="flex space-x-4">
+                        <div
+                            class="flex flex-col items-center bg-white/10 backdrop-blur-md rounded-lg p-3 w-16 md:w-20 border border-white/10">
+                            <span id="timer-hours" class="text-2xl md:text-3xl font-bold">12</span>
+                            <span class="text-xs text-gray-400 uppercase">Hours</span>
+                        </div>
+                        <div
+                            class="flex flex-col items-center bg-white/10 backdrop-blur-md rounded-lg p-3 w-16 md:w-20 border border-white/10">
+                            <span id="timer-mins" class="text-2xl md:text-3xl font-bold">45</span>
+                            <span class="text-xs text-gray-400 uppercase">Mins</span>
+                        </div>
+                        <div
+                            class="flex flex-col items-center bg-white/10 backdrop-blur-md rounded-lg p-3 w-16 md:w-20 border border-white/10">
+                            <span id="timer-secs" class="text-2xl md:text-3xl font-bold">30</span>
+                            <span class="text-xs text-gray-400 uppercase">Secs</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Trending Products Grid -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h3 class="text-2xl md:text-3xl font-bold">Trending Now</h3>
+                        <div class="w-16 h-1 bg-brand-500 mt-2"></div>
+                    </div>
+                    <button onclick="navigate('shop')"
+                        class="text-brand-500 font-medium hover:underline flex items-center gap-2">View All <i
+                            class="fas fa-arrow-right text-sm"></i></button>
+                </div>
+                <div id="home-product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    <!-- Injected via JS -->
+                </div>
+            </section>
+
+            <!-- Services Section -->
+            <section class="border-t dark:border-gray-800 bg-white dark:bg-gray-900 py-12">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-16 h-16 rounded-full bg-brand-50 dark:bg-gray-800 flex items-center justify-center text-brand-500 text-2xl mb-4">
+                                <i class="fas fa-truck-fast"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">Free Shipping</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">On all orders over $100</p>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-16 h-16 rounded-full bg-brand-50 dark:bg-gray-800 flex items-center justify-center text-brand-500 text-2xl mb-4">
+                                <i class="fas fa-undo"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">Easy Returns</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">30 days return policy</p>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-16 h-16 rounded-full bg-brand-50 dark:bg-gray-800 flex items-center justify-center text-brand-500 text-2xl mb-4">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">24/7 Support</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Dedicated online support</p>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-16 h-16 rounded-full bg-brand-50 dark:bg-gray-800 flex items-center justify-center text-brand-500 text-2xl mb-4">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">Secure Payment</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">100% secure checkout</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGE 2: SHOP (PRODUCT LISTING) -->
+        <div id="page-shop" class="page-section bg-white dark:bg-gray-900 pt-6 pb-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <!-- Shop Header & Breadcrumb -->
+                <div
+                    class="flex flex-col md:flex-row justify-between items-center mb-6 pb-4 border-b dark:border-gray-800">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold" id="shop-title">All Products</h1>
+                        <p class="text-sm text-gray-500 mt-1"><span id="product-count">0</span> items found</p>
+                    </div>
+
+                    <!-- Sorting -->
+                    <div class="mt-4 md:mt-0 flex items-center gap-3 w-full md:w-auto">
+                        <button
+                            class="md:hidden flex-1 border dark:border-gray-700 py-2 rounded-lg flex items-center justify-center gap-2 font-medium"
+                            onclick="toggleMobileFilters()">
+                            <i class="fas fa-filter"></i> Filters
+                        </button>
+                        <select id="sort-select" onchange="renderShopProducts()"
+                            class="flex-1 md:w-48 bg-gray-50 dark:bg-gray-800 border dark:border-gray-700 text-sm rounded-lg py-2.5 px-3 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                            <option value="newest">Sort by: Newest</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Top Rated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Sidebar Filters (Desktop + Mobile overlay) -->
+                    <aside id="shop-filters" class="w-full md:w-64 flex-shrink-0 hidden md:block">
+                        <div class="sticky top-24 space-y-6">
+                            <!-- Category Filter -->
+                            <div>
+                                <h3
+                                    class="font-bold mb-3 uppercase tracking-wider text-sm text-gray-900 dark:text-white">
+                                    Categories</h3>
+                                <div class="space-y-2" id="filter-categories">
+                                    <!-- Injected via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Price Filter -->
+                            <div class="pt-4 border-t dark:border-gray-800">
+                                <h3
+                                    class="font-bold mb-3 uppercase tracking-wider text-sm text-gray-900 dark:text-white">
+                                    Price Range</h3>
+                                <input type="range" id="price-range" min="0" max="200" value="200"
+                                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 accent-brand-500"
+                                    oninput="updatePriceLabel(); renderShopProducts()">
+                                <div class="flex justify-between text-sm mt-2 text-gray-500">
+                                    <span>$0</span>
+                                    <span id="price-val-label">$200+</span>
+                                </div>
+                            </div>
+
+                            <button onclick="clearFilters()"
+                                class="w-full py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">Clear
+                                All Filters</button>
+                        </div>
+                    </aside>
+
+                    <!-- Product Grid -->
+                    <div class="flex-1">
+                        <div id="shop-product-grid"
+                            class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                            <!-- Injected via JS -->
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="shop-empty-state"
+                            class="hidden flex flex-col items-center justify-center py-20 text-center">
+                            <div
+                                class="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center text-4xl mb-4">
+                                😕
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">No products found</h3>
+                            <p class="text-gray-500 mb-6">Try adjusting your filters or search criteria.</p>
+                            <button onclick="clearFilters()"
+                                class="bg-brand-500 text-white px-6 py-2 rounded-full font-medium hover:bg-brand-600 transition-colors">Clear
+                                Filters</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: PROFILE / WISHLIST -->
+        <div id="page-profile" class="page-section bg-gray-50 dark:bg-gray-900 pt-6 pb-20">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h1 class="text-3xl font-bold mb-8">My Profile</h1>
+
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border dark:border-gray-700 overflow-hidden mb-8">
+                    <div class="p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 border-b dark:border-gray-700">
+                        <div
+                            class="w-24 h-24 rounded-full bg-gradient-to-r from-brand-400 to-pink-500 flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+                            JD
+                        </div>
+                        <div class="text-center md:text-left">
+                            <h2 class="text-2xl font-bold">John Doe</h2>
+                            <p class="text-gray-500 dark:text-gray-400 mb-2">john.doe@example.com</p>
+                            <span
+                                class="bg-brand-50 dark:bg-gray-700 text-brand-500 text-xs font-bold px-3 py-1 rounded-full">Luxe
+                                VIP Member</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 text-center divide-x dark:divide-gray-700">
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-750 cursor-pointer transition-colors"
+                            onclick="switchProfileTab('wishlist')">
+                            <i class="far fa-heart text-xl text-gray-400 mb-1 block"></i>
+                            <span class="font-medium">Wishlist</span>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-750 cursor-pointer transition-colors border-b-2 border-brand-500 bg-gray-50 dark:bg-gray-750"
+                            id="tab-orders">
+                            <i class="fas fa-box text-xl text-gray-400 mb-1 block"></i>
+                            <span class="font-medium">Orders</span>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-750 cursor-pointer transition-colors">
+                            <i class="far fa-address-card text-xl text-gray-400 mb-1 block"></i>
+                            <span class="font-medium">Addresses</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Content -->
+                <div id="profile-content-orders" class="space-y-4">
+                    <h3 class="text-xl font-bold mb-4">Recent Orders</h3>
+                    <!-- Mock Order -->
+                    <div
+                        class="bg-white dark:bg-gray-800 rounded-xl p-4 md:p-6 border dark:border-gray-700 shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-4">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center text-2xl">
+                                📦</div>
+                            <div>
+                                <p class="font-bold">Order #LX-84729</p>
+                                <p class="text-sm text-gray-500">Placed on Oct 24, 2025</p>
+                                <span
+                                    class="inline-block mt-1 bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded">Delivered</span>
+                            </div>
+                        </div>
+                        <div class="text-left md:text-right">
+                            <p class="font-bold text-lg">$149.99</p>
+                            <p class="text-sm text-gray-500">2 Items</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wishlist Content -->
+                <div id="profile-content-wishlist" class="hidden">
+                    <h3 class="text-xl font-bold mb-4">My Wishlist</h3>
+                    <div id="wishlist-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Injected via JS -->
+                    </div>
+                    <div id="wishlist-empty"
+                        class="hidden text-center py-10 bg-white dark:bg-gray-800 rounded-xl border dark:border-gray-700">
+                        <i class="far fa-heart text-5xl text-gray-300 mb-3"></i>
+                        <h4 class="text-lg font-medium">Your wishlist is empty</h4>
+                        <button onclick="navigate('shop')"
+                            class="mt-4 text-brand-500 font-medium hover:underline">Explore Products</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-900 border-t dark:border-gray-800 pt-16 pb-24 md:pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <h2 class="text-3xl font-bold tracking-tighter mb-4 text-gray-900 dark:text-white">LUXE<span
+                            class="text-brand-500">.</span></h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">Premium clothing for the modern individual.
+                        Elevate your style with our exclusive collections.</p>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-brand-500 hover:text-white transition-colors"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-brand-500 hover:text-white transition-colors"><i
+                                class="fab fa-twitter"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-brand-500 hover:text-white transition-colors"><i
+                                class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 uppercase text-sm tracking-wider">Shop</h4>
+                    <ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Men's Clothing</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Women's Clothing</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Kids Collection</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Accessories</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors text-brand-500">Winter Sale</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 uppercase text-sm tracking-wider">Help</h4>
+                    <ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Track Order</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Returns & Exchanges</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Shipping Info</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Customer Service</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Size Guide</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 uppercase text-sm tracking-wider">Newsletter</h4>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Subscribe to get special offers, free
+                        giveaways, and once-in-a-lifetime deals.</p>
+                    <form class="flex" onsubmit="event.preventDefault(); showToast('Subscribed successfully!');">
+                        <input type="email" placeholder="Your email address" required
+                            class="w-full bg-gray-100 dark:bg-gray-800 border-none rounded-l-lg py-2 px-4 focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                        <button type="submit"
+                            class="bg-brand-500 text-white px-4 py-2 rounded-r-lg hover:bg-brand-600 transition-colors"><i
+                                class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+
+            <div
+                class="border-t dark:border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 LUXE Premium E-Commerce. All rights reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0 text-xl">
+                    <i class="fab fa-cc-visa"></i>
+                    <i class="fab fa-cc-mastercard"></i>
+                    <i class="fab fa-cc-paypal"></i>
+                    <i class="fab fa-cc-apple-pay"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 glass border-t dark:border-gray-800 z-40 pb-safe">
+        <div class="flex justify-around items-center h-16">
+            <button onclick="navigate('home')"
+                class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-500 transition-colors bottom-nav-item active:text-brand-500">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </button>
+            <button onclick="navigate('shop')"
+                class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-500 transition-colors bottom-nav-item">
+                <i class="fas fa-search text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Shop</span>
+            </button>
+            <button onclick="toggleCart()"
+                class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-500 transition-colors relative bottom-nav-item">
+                <i class="fas fa-shopping-bag text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Cart</span>
+                <!-- Mobile badge handled by same id as desktop via JS updates to class -->
+            </button>
+            <button onclick="navigate('profile')"
+                class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-500 transition-colors bottom-nav-item">
+                <i class="far fa-user text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Profile</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modals & Overlays -->
+
+    <!-- 1. Offer Popup -->
+    <div id="offer-popup" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeOfferPopup()"></div>
+        <div class="relative w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden transform scale-95 opacity-0 transition-all duration-300"
+            id="offer-content">
+            <button onclick="closeOfferPopup()"
+                class="absolute top-4 right-4 w-8 h-8 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center text-white backdrop-blur-md z-10 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+            <div
+                class="h-40 bg-gradient-to-r from-brand-500 to-pink-500 relative flex items-center justify-center overflow-hidden">
+                <div
+                    class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+                </div>
+                <h2 class="text-4xl font-extrabold text-white relative z-10 rotate-[-5deg] tracking-wider shadow-sm">🔥
+                    50% OFF</h2>
+            </div>
+            <div class="p-8 text-center">
+                <h3 class="text-2xl font-bold mb-2">Exclusive Welcome Offer!</h3>
+                <p class="text-gray-500 dark:text-gray-400 mb-6">Sign up to our newsletter and get a flat 50% discount
+                    on your first order. Today Only!</p>
+                <form onsubmit="event.preventDefault(); closeOfferPopup(); showToast('Offer claimed! Check email.');"
+                    class="space-y-3">
+                    <input type="email" placeholder="Enter your email" required
+                        class="w-full bg-gray-100 dark:bg-gray-800 border border-transparent focus:border-brand-500 rounded-lg py-3 px-4 outline-none text-center font-medium">
+                    <button type="submit"
+                        class="w-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold py-3 rounded-lg shadow-lg hover:bg-brand-500 dark:hover:bg-brand-500 hover:text-white transition-colors duration-300">
+                        Claim My 50% Off
+                    </button>
+                </form>
+                <button onclick="closeOfferPopup()"
+                    class="mt-4 text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">No thanks, I prefer
+                    paying full price</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Cart Drawer -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity opacity-0" id="cart-overlay"
+            onclick="toggleCart()"></div>
+        <div class="absolute top-0 right-0 w-full md:w-[400px] h-full bg-white dark:bg-gray-900 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+            id="cart-content">
+
+            <div
+                class="p-5 flex justify-between items-center border-b dark:border-gray-800 bg-gray-50 dark:bg-gray-850">
+                <h2 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-shopping-bag"></i> Your Cart
+                    (<span id="cart-count-title">0</span>)</h2>
+                <button onclick="toggleCart()"
+                    class="text-gray-500 hover:text-brand-500 bg-white dark:bg-gray-800 w-8 h-8 rounded-full shadow-sm flex items-center justify-center"><i
+                        class="fas fa-times"></i></button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar" id="cart-items-container">
+                <!-- Injected via JS -->
+            </div>
+
+            <div class="border-t dark:border-gray-800 p-5 bg-gray-50 dark:bg-gray-850">
+                <div class="flex justify-between text-gray-500 mb-2 text-sm">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal" class="font-medium">$0.00</span>
+                </div>
+                <div class="flex justify-between text-gray-500 mb-4 text-sm">
+                    <span>Shipping</span>
+                    <span class="text-green-500 font-medium">Free</span>
+                </div>
+                <div class="flex justify-between font-bold text-lg mb-6 border-t pt-2 dark:border-gray-700">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button onclick="startCheckout()"
+                    class="w-full bg-brand-500 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-brand-600 hover:shadow-brand-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                    id="checkout-btn">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 md:p-0">
+        <div class="absolute inset-0 bg-gray-900/80 backdrop-blur-md" onclick="closeCheckout()"></div>
+        <div
+            class="relative w-full max-w-2xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden h-[90vh] md:h-auto max-h-[800px] flex flex-col animate-slide-up">
+
+            <!-- Header -->
+            <div
+                class="p-4 md:p-6 border-b dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-gray-850">
+                <h2 class="text-2xl font-bold tracking-tight">Checkout</h2>
+                <button onclick="closeCheckout()" class="text-gray-400 hover:text-gray-900 dark:hover:text-white"><i
+                        class="fas fa-times text-xl"></i></button>
+            </div>
+
+            <!-- Steps Indicator -->
+            <div class="px-6 pt-6 pb-2">
+                <div class="flex items-center justify-between relative">
+                    <div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-200 dark:bg-gray-700 z-0">
+                    </div>
+                    <div class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-brand-500 z-0 transition-all duration-300"
+                        id="checkout-progress" style="width: 0%;"></div>
+
+                    <div class="relative z-10 flex flex-col items-center step-indicator active">
+                        <div
+                            class="w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold text-sm shadow-md ring-4 ring-white dark:ring-gray-900">
+                            1</div>
+                        <span class="text-xs font-medium mt-1">Address</span>
+                    </div>
+                    <div class="relative z-10 flex flex-col items-center step-indicator" id="step-ind-2">
+                        <div
+                            class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-500 flex items-center justify-center font-bold text-sm ring-4 ring-white dark:ring-gray-900 transition-colors">
+                            2</div>
+                        <span class="text-xs font-medium mt-1 text-gray-500">Payment</span>
+                    </div>
+                    <div class="relative z-10 flex flex-col items-center step-indicator" id="step-ind-3">
+                        <div
+                            class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-500 flex items-center justify-center font-bold text-sm ring-4 ring-white dark:ring-gray-900 transition-colors">
+                            3</div>
+                        <span class="text-xs font-medium mt-1 text-gray-500">Done</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-6 flex-1 overflow-y-auto no-scrollbar relative" id="checkout-body">
+
+                <!-- Step 1: Address -->
+                <form id="checkout-step-1" class="space-y-4 active-step block">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">First Name</label>
+                            <input type="text" required
+                                class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 outline-none focus:border-brand-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Last Name</label>
+                            <input type="text" required
+                                class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 outline-none focus:border-brand-500 transition-colors">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Email</label>
+                        <input type="email" required value="john.doe@example.com"
+                            class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 outline-none focus:border-brand-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Shipping Address</label>
+                        <textarea required rows="2"
+                            class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 outline-none focus:border-brand-500 transition-colors"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">City</label>
+                            <input type="text" required
+                                class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 outline-none focus:border-brand-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">ZIP Code</label>
+                            <input type="text" required
+                                class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 outline-none focus:border-brand-500 transition-colors">
+                        </div>
+                    </div>
+                    <button type="button" onclick="nextCheckoutStep(2)"
+                        class="w-full mt-6 bg-gray-900 dark:bg-white text-white dark:text-gray-900 py-3.5 rounded-xl font-bold hover:bg-brand-500 dark:hover:bg-brand-500 dark:hover:text-white transition-colors">
+                        Continue to Payment
+                    </button>
+                </form>
+
+                <!-- Step 2: Payment -->
+                <div id="checkout-step-2" class="space-y-6 hidden">
+
+                    <div
+                        class="bg-brand-50 dark:bg-gray-800 rounded-xl p-4 border border-brand-100 dark:border-gray-700 flex justify-between items-center">
+                        <span class="font-medium text-gray-600 dark:text-gray-300">Amount to Pay:</span>
+                        <span class="text-2xl font-bold text-brand-500" id="checkout-final-total">$0.00</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-sm font-bold mb-2">Select Payment Method</label>
+
+                        <!-- Option: Card -->
+                        <label
+                            class="flex items-center p-4 border dark:border-gray-700 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            <input type="radio" name="payment" value="card" checked
+                                class="w-4 h-4 text-brand-500 accent-brand-500">
+                            <div class="ml-3 flex-1">
+                                <span class="block text-sm font-medium">Credit / Debit Card</span>
+                            </div>
+                            <div class="flex gap-1 text-gray-400 text-lg">
+                                <i class="fab fa-cc-visa"></i>
+                                <i class="fab fa-cc-mastercard"></i>
+                            </div>
+                        </label>
+
+                        <!-- Fake Card Form (Visible if card selected) -->
+                        <div class="pl-7 pr-4 py-2 space-y-3">
+                            <input type="text" placeholder="Card Number (Fake)"
+                                class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 text-sm outline-none focus:border-brand-500">
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="text" placeholder="MM/YY"
+                                    class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 text-sm outline-none focus:border-brand-500">
+                                <input type="text" placeholder="CVV"
+                                    class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-2.5 text-sm outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+
+                        <!-- Option: UPI -->
+                        <label
+                            class="flex items-center p-4 border dark:border-gray-700 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            <input type="radio" name="payment" value="upi"
+                                class="w-4 h-4 text-brand-500 accent-brand-500">
+                            <div class="ml-3 flex-1">
+                                <span class="block text-sm font-medium">UPI / GPay</span>
+                            </div>
+                            <i class="fab fa-google-pay text-2xl text-gray-500"></i>
+                        </label>
+
+                        <!-- Option: COD -->
+                        <label
+                            class="flex items-center p-4 border dark:border-gray-700 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            <input type="radio" name="payment" value="cod"
+                                class="w-4 h-4 text-brand-500 accent-brand-500">
+                            <div class="ml-3 flex-1">
+                                <span class="block text-sm font-medium">Cash on Delivery</span>
+                            </div>
+                            <i class="fas fa-money-bill-wave text-gray-400"></i>
+                        </label>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="nextCheckoutStep(1)"
+                            class="w-1/3 border border-gray-300 dark:border-gray-600 py-3.5 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">Back</button>
+                        <button type="button" onclick="processPayment()"
+                            class="w-2/3 bg-brand-500 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-brand-600 transition-all flex justify-center items-center gap-2 relative">
+                            <span id="pay-btn-text">Pay Now</span>
+                            <div id="pay-spinner"
+                                class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin">
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Success -->
+                <div id="checkout-step-3" class="hidden flex flex-col items-center justify-center py-10 text-center">
+                    <div
+                        class="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h2 class="text-3xl font-extrabold mb-2 text-gray-900 dark:text-white">Order Confirmed!</h2>
+                    <p class="text-gray-500 mb-6">Your order <span
+                            class="font-bold text-brand-500">#LX-${Math.floor(Math.random()*90000) + 10000}</span> has
+                        been successfully placed.</p>
+
+                    <div
+                        class="bg-gray-50 dark:bg-gray-800 p-4 rounded-xl w-full text-left text-sm mb-8 border dark:border-gray-700">
+                        <p class="font-bold mb-2">Delivery Estimate:</p>
+                        <p class="text-gray-600 dark:text-gray-300"><i
+                                class="far fa-calendar-alt text-brand-500 mr-2"></i> Oct 28 - Oct 30, 2025</p>
+                    </div>
+
+                    <button type="button" onclick="closeCheckout(); navigate('profile'); switchProfileTab('orders');"
+                        class="bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-8 py-3 rounded-xl font-bold hover:bg-brand-500 dark:hover:bg-brand-500 dark:hover:text-white transition-colors w-full">
+                        View Order Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"
+        class="fixed bottom-20 md:bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+    <script src="cloths.js"></script>
+</body>
+
+</html>
